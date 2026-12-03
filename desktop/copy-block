@@ -1,0 +1,13 @@
+#!/bin/sh
+# Opened by the desktop for a *.copyblock file: a code block of a Claude Code reply, written by the copy-blocks mod.
+# Its text goes onto the clipboard, so a click on "⧉ copy" in the terminal copies the block. Then the file's name is
+# written to last-click beside it, which the mod looks at to turn that mark into "✓ copied!". A failure is said in a
+# desktop notification. COPY_BLOCK_SELECTION: another X selection (a test can use secondary, so the clipboard
+# is not touched).
+f=${1:?a .copyblock file}
+[ -r "$f" ] || { notify-send -t 2500 "Not copied" "$f is not there" 2>/dev/null; exit 1; }
+if xclip -selection "${COPY_BLOCK_SELECTION:-clipboard}" -i < "$f" > /dev/null 2>&1; then
+  printf '%s\n' "$(basename "$f")" > "$(dirname "$f")/last-click"
+else
+  notify-send -t 2500 "Not copied" "xclip could not reach the display" 2> /dev/null; exit 1
+fi

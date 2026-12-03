@@ -1,0 +1,6 @@
+{
+  "name": "copy-blocks",
+  "owner": { "name": "code-wheel" },
+  "description": "A copy mark under every code block in a Claude Code reply",
+  "plugins": [{ "name": "copy-blocks", "source": "./" }]
+}

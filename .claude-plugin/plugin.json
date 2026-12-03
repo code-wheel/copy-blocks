@@ -1,0 +1,11 @@
+{
+  "name": "copy-blocks",
+  "version": "0.2.0",
+  "description": "A copy mark under every code block in a reply, which says \"copied!\" when clicked, and /clip for the newest ones; onto the X11 clipboard with xclip",
+  "author": {
+    "name": "code-wheel"
+  },
+  "homepage": "https://github.com/code-wheel/copy-blocks",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
