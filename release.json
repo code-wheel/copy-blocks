@@ -1,0 +1,37 @@
+{
+  "name": "copy-blocks",
+  "session": "copy-blocks",
+  "remote": "origin",
+  "branch": "main",
+  "version": "python3 -c \"import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])\"",
+  "tag": "v{version}",
+  "versions": [
+    ".claude-plugin/plugin.json"
+  ],
+  "notes": "CHANGELOG.md",
+  "preflight": [
+    {
+      "what": "Claude Code validates the plugin",
+      "run": "claude plugin validate ."
+    },
+    {
+      "what": "the plugin's tests",
+      "run": "claude plugin test ."
+    }
+  ],
+  "after": [
+    {
+      "what": "GitHub serves the tag's code",
+      "run": "curl -fsSIL https://github.com/code-wheel/copy-blocks/archive/refs/tags/v{version}.tar.gz > /dev/null"
+    },
+    {
+      "what": "the default branch's plugin.json says {version} (what an install or an update reads)",
+      "run": "curl -fsS https://raw.githubusercontent.com/code-wheel/copy-blocks/main/.claude-plugin/plugin.json | python3 -c \"import json,sys; sys.exit(0 if json.load(sys.stdin).get('version') == '{version}' else 75)\""
+    }
+  ],
+  "after_minutes": 30,
+  "github_release": true,
+  "way_back": [
+    "delete the release and the tag on GitHub, and revert the version on main: an install already made keeps its copy until its next update, so the next version is the better way"
+  ]
+}
