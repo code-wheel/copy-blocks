@@ -1,0 +1,25 @@
+name: ci
+# The checks the merge gate waits on (2026-12-05): a pull request merges itself once "check" passes, unless it touches
+# a file CODEOWNERS names. Claude Code validates and tests the mod with no sign-in needed; its version is pinned.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: The manifests read as JSON
+        run: for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json release.json; do python3 -m json.tool "$f" > /dev/null; done
+      - name: The desktop scripts parse, and shellcheck finds no error
+        run: bash -n desktop/install.sh && sh -n desktop/copy-block && shellcheck -S error desktop/install.sh desktop/copy-block
+      - name: Claude Code validates the mod
+        run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .
+      - name: The mod's own tests
+        run: npx -y @anthropic-ai/claude-code@2.1.337 plugin test .
