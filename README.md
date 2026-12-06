@@ -11,8 +11,9 @@ echo "a block Claude gave you"
 - **Fullscreen layout** (`/tui fullscreen`): the mark is `⧉ copy`, a button. A plain click copies.
 - **The ordinary layout:** the terminal, not Claude Code, gets the click there, so the mark is `⧉ ctrl+click`, a link
   your terminal opens on Ctrl+click. It points at a small file holding the block, and a desktop handler copies the
-  file's text. Run `/clip setup` once to put the handler in place. Until then the mark reads `⧉ /clip`.
-- **Anywhere:** `/clip` copies the newest block, and `/clip 2` the one before it.
+  file's text. Run `/clip setup` once to put the handler in place. Until then the mark reads `⧉ /clip a3f9`, its code.
+- **Anywhere:** `/clip` copies the newest block, `/clip 2` the one before it, and `/clip a3f9` the block whose mark shows
+  that code. That's the way in tmux, whose mouse mode takes the click before the terminal can open a link.
 
 ## Install
 

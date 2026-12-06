@@ -103,7 +103,7 @@ test('the ordinary layout: where the file cannot be written, no link that would 
   await $.session.start(START)
   const ui = await $.ui.mount(BLOCK('echo two', false))
   expect(await ui.find({ type: 'Link' })).toBeUndefined()
-  expect((await ui.find({ type: 'Text', text: '⧉ /clip' }))?.text).toBe('⧉ /clip')
+  expect((await ui.find({ type: 'Text', text: '⧉ /clip' }))?.text).toMatch(/^⧉ \/clip [0-9a-f]{4}$/)
   await ui.unmount()
 })
 
@@ -113,7 +113,7 @@ test('the ordinary layout, before /clip setup: no link (it would open the block 
   await $.session.start(START)
   const before = await $.ui.mount(BLOCK('echo three', false))
   expect(await before.find({ type: 'Link' })).toBeUndefined()
-  expect((await before.find({ type: 'Text', text: '⧉ /clip' }))?.text).toBe('⧉ /clip')
+  expect((await before.find({ type: 'Text', text: '⧉ /clip' }))?.text).toMatch(/^⧉ \/clip [0-9a-f]{4}$/)
   expect(writes().length).toBe(0)
   await before.unmount()
   const done = await $.command.run(clip('setup'))
@@ -147,4 +147,21 @@ test('/clip copies the newest block, /clip 2 the one before; it says when there 
   await $.command.run(clip('2'))
   expect(xclip().at(-1)?.stdin).toBe('first block')
   expect((await $.command.run(clip('5'))).text).toBe('clip: only 2 blocks drawn so far')
+})
+
+test('/clip <code> copies the block whose mark shows that code, and each mark shows its code', async ($, on) => {
+  mock.clock(on, { now: 1000 })
+  const { xclip } = engine(on)
+  await $.session.start(START)
+  const ui = await $.ui.mount(BLOCK('echo the first', false))
+  const shown = (await ui.find({ type: 'Text', text: ' · /clip ' }))
+  const marks = JSON.stringify(await ui.find({ type: 'Box' }))
+  await ui.unmount()
+  await (await $.ui.mount(BLOCK('echo the second', false))).unmount()
+  const code = (marks.match(/\/clip ([0-9a-f]{4})/) ?? [])[1] ?? ''
+  expect(code).toMatch(/^[0-9a-f]{4}$/)
+  expect((await $.command.run(clip(code))).text).toBe(`clip: copied block ${code}: 1 line`)
+  expect(xclip().at(-1)?.stdin).toBe('echo the first')
+  expect((await $.command.run(clip('ffff'))).text).toBe('clip: no block drawn in this session shows the code ffff')
+  void shown
 })

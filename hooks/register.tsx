@@ -14,7 +14,8 @@ import type { Copied } from '../types'
 //   to a small file holding the block (~/.cache/copy-blocks/<hash>.copyblock), which the desktop opens with
 //   `copy-block` (desktop/install.sh puts it in place). That copies the file's text and writes the file's name to
 //   ~/.cache/copy-blocks/last-click, which this mod looks at twice a second to turn the mark into "✓ copied!".
-// Anywhere, `/clip` copies the newest block and `/clip 2` the one before (`/copy` is Claude Code's own). `/clip setup`
+// Anywhere, `/clip` copies the newest block, `/clip 2` the one before, and `/clip a3f9` the block whose mark shows that
+// code (`/copy` is Claude Code's own). `/clip setup`
 // puts the desktop handler in place (and `/clip setup remove` takes it out); until it is there, the ordinary layout's
 // mark reads "⧉ /clip", since a link would open the block's file in an editor.
 
@@ -102,10 +103,21 @@ const copy = async ($: EngineInterface, text: string, what: string) => {
   }
 }
 
-// `/clip [n]`: the block n back from the newest (1 the newest).
+// The short code a block's mark shows: `/clip <code>` copies that block, wherever a click does not reach (tmux with its
+// mouse on takes the click before the terminal can open a link: the owner, 2026-12-05, "ctrl click still doesnt work").
+const codeOf = (text: string) => nameOf(text).slice(0, 4)
+
+// `/clip [n]`: the block n back from the newest (1 the newest); `/clip <code>`: the block whose mark shows that code.
 const clip = async ($: EngineInterface, args: string) => {
   const words = args.trim().split(/\s+/)
   if (words[0] === 'setup') return setup($, words[1] === 'remove')
+  if (/^[0-9a-f]{4}$/.test(words[0] ?? '')) {
+    const found = [...seen].reverse().find(t => codeOf(t) === words[0])
+    if (!found) return { text: `clip: no block drawn in this session shows the code ${words[0]}` }
+    const done = await copy($, found, `block ${words[0]}`)
+    if (done) void markCopied($, nameOf(found))
+    return { text: done ? `clip: ${done}` : 'clip: not copied' }
+  }
   const back = Number.parseInt(args.trim() || '1', 10)
   if (!Number.isInteger(back) || back < 1) return { text: 'clip: say which block, counted back from the newest: /clip, /clip 2' }
   const source = seen[seen.length - back]
@@ -147,7 +159,7 @@ const start = async ($: EngineInterface) => {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await start($)
-    await $.command.register({ name: 'clip', description: 'Copy the newest code block of a reply to the clipboard; /clip 2 for the one before it; /clip setup for the ctrl+click copy mark' })
+    await $.command.register({ name: 'clip', description: 'Copy a code block of a reply: /clip the newest, /clip 2 the one before, /clip a3f9 the one whose mark shows that code; /clip setup for ctrl+click' })
     return next(e)
   })
 
@@ -189,7 +201,7 @@ export const register: Register = on => {
         <Box flexDirection="column">
           {block}
           <Box flexDirection="row" justifyContent="flex-end">
-            {label('⧉ /clip')}
+            {label(`⧉ /clip ${codeOf(source)}`)}
           </Box>
         </Box>
       )
@@ -199,6 +211,7 @@ export const register: Register = on => {
         {block}
         <Box flexDirection="row" justifyContent="flex-end">
           <Link href={`file://${file}`}>{label('⧉ ctrl+click')}</Link>
+          <Text dimColor>{` · /clip ${codeOf(source)}`}</Text>
         </Box>
       </Box>
     )

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.0
+
+- Every mark shows a short code beside it (`/clip a3f9`), and `/clip <code>` copies that block: the way in tmux, where
+  the mouse mode takes the click before the terminal can open a link.
+
 ## 0.2.0
 
 - The first public version.

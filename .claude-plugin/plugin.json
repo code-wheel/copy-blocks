@@ -1,6 +1,6 @@
 {
   "name": "copy-blocks",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A copy mark under every code block in a reply, which says \"copied!\" when clicked, and /clip for the newest ones; onto the X11 clipboard with xclip",
   "author": {
     "name": "code-wheel"
