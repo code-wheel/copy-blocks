@@ -1,4 +1,5 @@
-# The merge gate (2026-12-05): a pull request that touches one of these waits for the owner's review; any other
-# merges itself once CI passes.
-/.github/ @mowens3
-/release.json @mowens3
+# The owner reviews the merge gate's own files; every other protected file is judged by the protected-paths check
+# (the owner, 2026-12-07: "Safety check, then auto-merge").
+/.github/CODEOWNERS @mowens3
+/.github/workflows/protected-paths.yml @mowens3
+/.github/scripts/protected-paths.py @mowens3
