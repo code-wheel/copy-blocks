@@ -1,0 +1,32 @@
+name: protected-paths
+# The merge gate's safety check for protected files (framework experiments/merge-gate/protected-paths.py), in place of
+# the owner's review of each (the owner, 2026-12-07: "Safety check, then auto-merge"). pull_request_target runs this
+# workflow and its checker as the base branch has them, so a pull request cannot change the check that judges it, and
+# the pull request's files are read as data only (git show): nothing of it runs. The owner's label owner-approved lets
+# a change the check refuses through on purpose. This file, the checker and CODEOWNERS stay behind the owner's review.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions:
+  contents: read
+jobs:
+  protected-paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2: the base branch
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: the owner's label
+        if: contains(github.event.pull_request.labels.*.name, 'owner-approved')
+        run: echo "the label owner-approved lets this through, on the owner's word"
+      - name: the change, read as data
+        if: "!contains(github.event.pull_request.labels.*.name, 'owner-approved')"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          PUBLIC: ${{ github.event.repository.private == false }}
+        run: |
+          git fetch -q origin "+refs/pull/$PR/head:refs/remotes/pr/head"
+          if [ "$PUBLIC" = true ]; then pub=--public; else pub=; fi
+          python3 .github/scripts/protected-paths.py --repo . --base "$BASE" --head "$HEAD" $pub
