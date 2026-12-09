@@ -51,7 +51,9 @@ def steps_diff(job, a, b, why):
 
 
 def workflow(path, old, new, public, why):
-    import yaml
+    try: import yaml
+    except ImportError:   # GitHub's Ubuntu images carry no PyYAML (26.04 and 24.04, read 2026-12-09): not read is not passed
+        why.append(f"{path}: this runner has no PyYAML, so the change was not read: it needs the owner"); return
     try: a, b = yaml.safe_load(old) or {}, yaml.safe_load(new) or {}
     except yaml.YAMLError as e: why.append(f"{path}: does not read as YAML ({e})"); return
     ta, tb = a.get("on", a.get(True)), b.get("on", b.get(True))   # YAML reads a bare on: as True
