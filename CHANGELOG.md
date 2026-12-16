@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- A block fenced ` ```undo ` gets no copy mark, in either layout, and `/clip` never hands it out: a mark reads as
+  "run this now", and an undo line is the way back, not a step.
+
 ## 0.3.0
 
 - Every mark shows a short code beside it (`/clip a3f9`), and `/clip <code>` copies that block: the way in tmux, where

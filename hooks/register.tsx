@@ -172,6 +172,9 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'CodeBlock' }, async ($, e, next) => {
+    // A block fenced ```undo is a way back, not a step: it gets no mark, and /clip never hands it out. A copy mark says
+    // "run this now", and on 2026-11-23 a service was taken out right after its undo line was shown as a block of its own.
+    if (e.props.language === 'undo') return next(e)
     if (!e.props.isClosed || e.props.source.trim() === '') return next(e)
     const source = e.props.source
     remember(source)

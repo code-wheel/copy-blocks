@@ -1,13 +1,13 @@
 import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
-const BLOCK = (source: string, isFullscreen: boolean, isClosed = true) =>
+const BLOCK = (source: string, isFullscreen: boolean, isClosed = true, language = '') =>
   ({
     plugin: 'copy-blocks',
     surface: 'terminal',
     component: 'CodeBlock',
-    requestId: `b-${source.replace(/[^a-z0-9]+/gi, '_')}-${isClosed}-${isFullscreen}`,
-    props: { language: '', source, isClosed },
+    requestId: `b-${source.replace(/[^a-z0-9]+/gi, '_')}-${isClosed}-${isFullscreen}-${language}`,
+    props: { language, source, isClosed },
     viewport: { columns: 120, rows: 40, isFullscreen },
   }) as const
 
@@ -135,6 +135,29 @@ test('a block still streaming gets nothing', async ($, on) => {
   await ui.unmount()
 })
 
+test('a block fenced undo gets no mark in either layout, no file, and /clip never hands it out', async ($, on) => {
+  mock.clock(on, { now: 1000 })
+  const { writes, xclip } = engine(on)
+  await $.session.start(START)
+  await (await $.ui.mount(BLOCK('! echo the step', false))).unmount()
+  expect(writes().length).toBe(1)
+  for (const isFullscreen of [true, false]) {
+    const ui = await $.ui.mount(BLOCK('systemctl --user disable --now a.service', isFullscreen, true, 'undo'))
+    expect(await label(ui)).toBe('none')
+    expect(await ui.find({ key: 'copy' })).toBeUndefined()
+    expect(await ui.find({ type: 'Link' })).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: '/clip' })).toBeUndefined()
+    await ui.unmount()
+  }
+  expect(writes().length).toBe(1)
+  expect((await $.command.run(clip(''))).text).toBe('clip: copied the newest block: 1 line')
+  expect(xclip().at(-1)?.stdin).toBe('! echo the step')
+  expect((await $.command.run(clip('2'))).text).toBe('clip: only 1 block drawn so far')
+  // any other fence keeps its mark
+  const bash = await $.ui.mount(BLOCK('echo with a language', true, true, 'bash'))
+  expect(await label(bash)).toBe('copy')
+  await bash.unmount()
+})
 
 test('/clip copies the newest block, /clip 2 the one before; it says when there is none', async ($, on) => {
   mock.clock(on, { now: 1000 })
