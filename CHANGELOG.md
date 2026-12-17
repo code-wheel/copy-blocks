@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.4.0
 
 - A block fenced ` ```undo ` gets no copy mark, in either layout, and `/clip` never hands it out: a mark reads as
   "run this now", and an undo line is the way back, not a step.
