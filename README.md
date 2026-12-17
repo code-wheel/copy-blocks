@@ -14,6 +14,8 @@ echo "a block Claude gave you"
   file's text. Run `/clip setup` once to put the handler in place. Until then the mark reads `⧉ /clip a3f9`, its code.
 - **Anywhere:** `/clip` copies the newest block, `/clip 2` the one before it, and `/clip a3f9` the block whose mark shows
   that code. That's the way in tmux, whose mouse mode takes the click before the terminal can open a link.
+- **A block fenced ` ```undo `** gets no mark, and `/clip` skips it. It's the way back from a step, not a step to run,
+  so nothing makes it one click from the clipboard.
 
 ## Install
 
