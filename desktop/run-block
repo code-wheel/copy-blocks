@@ -1,0 +1,55 @@
+#!/bin/bash
+# The pane behind the copy-blocks mod's "▶ run": it shows a code block of a Claude Code reply, and runs it only when
+# Enter is pressed in that pane. Claude wrote the text, so nothing here runs before a person has seen it.
+#   run-block FILE      show FILE's text and where it would run, wait for Enter, run it, then leave a shell in the pane
+#   run-block --check   (the text on stdin) exit 0 when it reads as a command: bash can parse it, and its first word is a
+#                       command on this machine. Nothing in it is run or expanded
+set -u
+
+# Claude Code's prompt takes a shell line as "! <line>": the "! " is not part of the command.
+bare() { local text; text=$(tr -d '\0'); printf '%s' "${text#'! '}"; }
+
+# A control character, or one that hides or reorders text, is shown as <?>, so what is read is what is there.
+shown() {
+  LC_ALL=C sed -e $'s/\xe2\x80[\x8b-\x8f\xaa-\xae]/<?>/g' -e $'s/\xe2\x81[\xa6-\xa9]/<?>/g' -e $'s/\xc2[\x80-\x9f]/<?>/g' \
+    -e $'s/[\x01-\x08\x0b-\x1f\x7f]/<?>/g'
+}
+
+check() {
+  local text line word words
+  text=$(bare)
+  bash -n <<< "$text" 2> /dev/null || return 1
+  while IFS= read -r line; do
+    read -ra words <<< "$line"
+    for word in ${words[@]+"${words[@]}"}; do
+      while [ "${word#(}" != "$word" ]; do word=${word#(}; done
+      case $word in
+        '#'*) break ;;                          # a comment: the next line says
+        '' | [A-Za-z_]*=*) continue ;;          # NAME=value before the command
+        '{' | '[' | '.') return 1 ;;            # these open JSON, a list or a file tree more often than a command
+        '~/'*) word=$HOME/${word#'~/'} ;;
+      esac
+      type -t -- "${word%;}" > /dev/null; return
+    done
+  done <<< "$text"
+  return 1
+}
+
+main() {
+  if [ "${1:-}" = --check ]; then check; exit; fi
+  local text answer code
+  text=$(bare < "${1:?a file holding the block}") || exit 1
+  printf '\033[1mRun this block in %s?\033[0m\n\n' "$(printf %s "$PWD" | shown)"
+  printf '%s\n' "$text" | shown
+  echo
+  while read -rs -t 0.3 _; do :; done           # keys pressed before the block was on the screen are not an answer to it
+  read -r -p "Enter runs it, anything else closes this: " answer || exit 0
+  [ -z "$answer" ] || exit 0
+  echo
+  trap : INT                                    # Ctrl+C stops the block, not this pane
+  bash -ic "$text"; code=$?
+  trap - INT
+  if [ "$code" = 0 ]; then printf '\n\033[1mdone\033[0m\n'; else printf '\n\033[1mit ended with exit code %s\033[0m\n' "$code"; fi
+  exec "${SHELL:-/bin/bash}"
+}
+main "$@"; exit                                 # read whole before it runs: an update may replace this file meanwhile

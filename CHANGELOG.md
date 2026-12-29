@@ -5,6 +5,13 @@ section and counts a change it doesn't name as missing (it doesn't count .github
 don't need, such as one to the tests alone, is named instead in a hidden comment in that section that says
 "covers: #12". -->
 
+## Unreleased
+
+- In tmux, a block that reads as a command gets a run mark: `▶ run` in the fullscreen layout, `/clip run a3f9` in the
+  ordinary one. It opens the block in a pane beside the session, which shows it and runs it only on Enter. (#11)
+- The copy button and `/clip` copy through Claude Code's own copy, not `xclip`, so they also work where there is no X11,
+  such as a session on another machine over SSH. Where no clipboard is reached, they say why. (#11)
+
 ## 0.4.0
 
 - A block fenced ` ```undo ` gets no copy mark, in either layout, and `/clip` never hands it out: a mark reads as

@@ -17,6 +17,10 @@
     {
       "what": "the plugin's tests",
       "run": "claude plugin test ."
+    },
+    {
+      "what": "the run pane, with a real shell and tmux",
+      "run": "bash tests/run-block.sh"
     }
   ],
   "after": [

@@ -1,6 +1,6 @@
 {
   "name": "copy-blocks",
   "owner": { "name": "code-wheel" },
-  "description": "A copy mark under every code block in a Claude Code reply",
+  "description": "A copy mark under every code block in a Claude Code reply, and in tmux a run mark under commands",
   "plugins": [{ "name": "copy-blocks", "source": "./" }]
 }
