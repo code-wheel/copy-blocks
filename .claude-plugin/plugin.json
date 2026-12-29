@@ -1,6 +1,6 @@
 {
   "name": "copy-blocks",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A copy mark under every code block in a reply, which says \"copied!\" when clicked, and /clip for the newest ones; in tmux, a run mark that opens a command in a pane and waits for your Enter",
   "author": {
     "name": "code-wheel"

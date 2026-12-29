@@ -5,7 +5,7 @@ section and counts a change it doesn't name as missing (it doesn't count .github
 don't need, such as one to the tests alone, is named instead in a hidden comment in that section that says
 "covers: #12". -->
 
-## Unreleased
+## 0.5.0
 
 - In tmux, a block that reads as a command gets a run mark: `▶ run` in the fullscreen layout, `/clip run a3f9` in the
   ordinary one. It opens the block in a pane beside the session, which shows it and runs it only on Enter. (#11)
