@@ -9,7 +9,13 @@
     ".claude-plugin/plugin.json"
   ],
   "notes": "CHANGELOG.md",
+  "sawbuck": "0.4.9",
   "preflight": [
+    {
+      "what": "CI passed for this commit (ci.yml)",
+      "run": "test \"$(gh run list -R code-wheel/copy-blocks --workflow ci.yml --commit \"$(git rev-parse HEAD)\" --json conclusion -q 'map(.conclusion) | (length > 0 and all(. == \"success\"))')\" = true",
+      "real_only": true
+    },
     {
       "what": "Claude Code validates the plugin",
       "run": "claude plugin validate ."
